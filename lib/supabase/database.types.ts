@@ -14,6 +14,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      territory_members: {
+        Row: { email: string; user_id: string | null; display_name: string | null; is_admin: boolean; invited_by: string | null; created_at: string }
+        Insert: { email: string; user_id?: string | null; display_name?: string | null; is_admin?: boolean; invited_by?: string | null; created_at?: string }
+        Update: { email?: string; user_id?: string | null; display_name?: string | null; is_admin?: boolean; invited_by?: string | null; created_at?: string }
+        Relationships: []
+      }
+      territories: {
+        Row: { id: string; name: string; notes: string; created_by: string; updated_by: string | null; created_at: string; updated_at: string }
+        Insert: { id?: string; name: string; notes?: string; created_by: string; updated_by?: string | null; created_at?: string; updated_at?: string }
+        Update: { id?: string; name?: string; notes?: string; created_by?: string; updated_by?: string | null; created_at?: string; updated_at?: string }
+        Relationships: []
+      }
+      territory_photos: {
+        Row: { id: string; territory_id: string; slot: number; object_path: string; strokes: Json; created_by: string; updated_by: string | null; updated_at: string }
+        Insert: { id?: string; territory_id: string; slot: number; object_path: string; strokes?: Json; created_by: string; updated_by?: string | null; updated_at?: string }
+        Update: { id?: string; territory_id?: string; slot?: number; object_path?: string; strokes?: Json; created_by?: string; updated_by?: string | null; updated_at?: string }
+        Relationships: []
+      }
       contacts: {
         Row: {
           address: string

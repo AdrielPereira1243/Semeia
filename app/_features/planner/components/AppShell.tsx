@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BarChart3, Calendar, History, LogOut, Settings, Users } from "lucide-react";
+import { BarChart3, Calendar, History, LogOut, Settings, Users, Map } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { NavLink } from "./NavLink";
@@ -32,6 +32,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <NavLink href="/" label="Mês" icon={<Calendar className="size-4" />} />
             <NavLink href="/history" label="Histórico" icon={<History className="size-4" />} />
             <NavLink href="/contacts" label="Pessoas" icon={<Users className="size-4" />} />
+            <NavLink href="/territories" label="Territórios" icon={<Map className="size-4" />} />
             <NavLink href="/settings" label="Configurações" icon={<Settings className="size-4" />} />
             <form action="/auth/signout" method="post">
               <Button type="submit" variant="ghost" className="gap-2 text-muted-foreground">
