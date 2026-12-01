@@ -528,7 +528,7 @@ export function TerritoriesPage() {
           <ul className="grid gap-2">
             {members.map((member) => (
               <li key={member.email} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm">
-                <span className="min-w-0 break-all">{member.display_name || member.email}<span className="ml-2 text-xs text-muted-foreground">{member.display_name ? member.email : "Acesso liberado pelo e-mail"}</span></span>
+                <span className="min-w-0 break-all">{member.display_name || member.email}{member.display_name && <span className="ml-2 text-xs text-muted-foreground">{member.email}</span>}</span>
                 {!member.is_admin && <div className="flex items-center gap-1">
                   <Button type="button" variant="outline" size="sm" onClick={() => prepareInviteEmail(member.email)}><Mail />Preparar e-mail</Button>
                   <Button type="button" variant="ghost" size="icon" aria-label={`Remover ${member.email}`} onClick={() => void removeMember(member)}><X /></Button>
