@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { ImagePlus, LoaderCircle, Map, Maximize, Plus, Save, Trash2, Users, X, ZoomIn, ZoomOut } from "lucide-react";
+import { ImagePlus, LoaderCircle, Mail, Map, Maximize, Plus, Save, Trash2, Users, X, ZoomIn, ZoomOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -16,6 +16,7 @@ type Territory = Pick<Tables<"territories">, "id" | "name" | "notes" | "updated_
 type Member = Pick<Tables<"territory_members">, "email" | "display_name" | "is_admin" | "user_id">;
 
 const STORAGE_BUCKET = "territory-maps";
+const TERRITORIES_INVITE_URL = "https://report-service-app.vercel.app/territories";
 const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 const ACCEPTED_IMAGE_TYPES: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -396,10 +397,16 @@ export function TerritoriesPage() {
       setNotice({ kind: "error", text: "Não foi possível adicionar essa pessoa. Confira o e-mail ou se ela já faz parte do grupo." });
     } else {
       setEmail("");
-      setNotice({ kind: "success", text: "Pessoa adicionada ao grupo." });
+      setNotice({ kind: "success", text: "Acesso liberado. Para avisar a pessoa, use Preparar e-mail na lista e envie a mensagem no seu aplicativo de e-mail." });
       await load();
     }
     setBusy(false);
+  }
+
+  function prepareInviteEmail(memberEmail: string) {
+    const subject = "Acesso aos Territórios do Semeia";
+    const body = `Olá! Seu acesso aos Territórios do Semeia foi liberado.\n\nAbra ${TERRITORIES_INVITE_URL} e entre com ${memberEmail}. Se ainda não tiver conta, crie uma usando esse mesmo e-mail.\n\nAté logo!`;
+    window.location.href = `mailto:${encodeURIComponent(memberEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
 
   async function removeMember(member: Member) {
@@ -513,16 +520,19 @@ export function TerritoriesPage() {
       {isAdmin && <Card>
         <CardHeader><CardTitle className="flex items-center gap-2 text-base"><Users className="size-4" />Acesso do grupo</CardTitle></CardHeader>
         <CardContent className="grid gap-4">
-          <p className="text-sm text-muted-foreground">Todos os membros podem editar todos os territórios, fotos e marcações. Adicione pessoas com o e-mail usado na conta Semeia delas.</p>
+          <p className="text-sm text-muted-foreground">Todos os membros podem editar todos os territórios, fotos e marcações. Somente você, como administrador, pode adicionar ou remover pessoas. Adicionar libera o acesso, mas não envia e-mail automaticamente.</p>
           <form onSubmit={(event) => void addMember(event)} className="flex flex-col gap-2 sm:flex-row">
             <Input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="pessoa@email.com" required />
             <Button disabled={busy} className="gap-2"><Plus />Adicionar</Button>
           </form>
           <ul className="grid gap-2">
             {members.map((member) => (
-              <li key={member.email} className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm">
-                <span>{member.display_name || member.email}<span className="ml-2 text-xs text-muted-foreground">{member.display_name ? member.email : "convite pelo e-mail"}</span></span>
-                {!member.is_admin && <Button type="button" variant="ghost" size="icon" aria-label={`Remover ${member.email}`} onClick={() => void removeMember(member)}><X /></Button>}
+              <li key={member.email} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm">
+                <span className="min-w-0 break-all">{member.display_name || member.email}<span className="ml-2 text-xs text-muted-foreground">{member.display_name ? member.email : "Acesso liberado pelo e-mail"}</span></span>
+                {!member.is_admin && <div className="flex items-center gap-1">
+                  <Button type="button" variant="outline" size="sm" onClick={() => prepareInviteEmail(member.email)}><Mail />Preparar e-mail</Button>
+                  <Button type="button" variant="ghost" size="icon" aria-label={`Remover ${member.email}`} onClick={() => void removeMember(member)}><X /></Button>
+                </div>}
               </li>
             ))}
           </ul>
